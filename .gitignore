@@ -1,5 +1,5 @@
 node_modules/
 .test-build/
-.probe/
 *.tgz
-package-lock.json
+lib/*.js
+!lib/index.js

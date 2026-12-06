@@ -1,6 +1,6 @@
 {
   "name": "dsh-meet2ai",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "meet2ai 中转站插件:登录一次按分组建好全部 Key,在 DeepSeek Harness(DSH) 里用 GPT/Claude/Gemini/DeepSeek 等模型,余额与扫码充值都在 DSH 内完成。",
   "type": "module",
   "main": "./lib/index.js",
@@ -100,5 +100,12 @@
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/changeyourdestiny/dsh-meet2ai"
+  },
+  "bugs": {
+    "url": "https://github.com/changeyourdestiny/dsh-meet2ai/issues"
   }
 }
