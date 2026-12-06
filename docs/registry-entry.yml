@@ -1,0 +1,14 @@
+# 提交给 awesome-dsh-plugin 的市场登记条目
+# 用法:把这个文件放到仓库 data/plugins/ 下,文件名必须叫 <你的GitHub用户名>__dsh-meet2ai.yml,
+# 然后向 https://github.com/awesome-dsh-plugin/awesome-dsh-plugin 提 PR。
+# 合并后 DSH 插件市场的公开目录会自动收录(通常一天内),搜索 meet2ai / 中转站 就能找到。
+#
+# 注意:市场搜索只匹配 name、npm 包名、description、category、owner 这几个字段。
+# 所以「中转站」「meet2ai」必须出现在下面的 name 或 description 里 —— 本文件已经写好。
+
+url: https://github.com/YOUR_GITHUB_USERNAME/dsh-meet2ai
+name: YOUR_GITHUB_USERNAME/dsh-meet2ai
+category: model
+description:
+  en: "meet2ai relay (中转站) gateway for DeepSeek Harness: paste one API key in the settings panel and use every GPT / Claude / Gemini / DeepSeek / Grok / GLM model the site offers. The same panel shows your remaining balance and last-30-day spend, opens the recharge page, and lets you swap or unbind the key. Models are discovered from the site's /v1/models, so new models appear without a plugin update. The key is stored locally only."
+  zh: "在 DeepSeek Harness 里接入 meet2ai 中转站:设置面板粘一个 API Key 就能用站点上的 GPT / Claude / Gemini / DeepSeek / Grok / GLM 等模型,同一面板显示剩余额度与近 30 天消耗、一键打开充值页,随时更换或解绑 Key。模型清单实时读站点 /v1/models,站长上新模型不用等插件更新。Key 只保存在本机。"

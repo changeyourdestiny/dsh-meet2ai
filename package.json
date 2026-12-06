@@ -1,0 +1,104 @@
+{
+  "name": "dsh-meet2ai",
+  "version": "0.3.1",
+  "description": "meet2ai 中转站插件:登录一次按分组建好全部 Key,在 DeepSeek Harness(DSH) 里用 GPT/Claude/Gemini/DeepSeek 等模型,余额与扫码充值都在 DSH 内完成。",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "client",
+    "cordis.patch.yml",
+    "README.md",
+    "icon.svg",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --emitDeclarationOnly && esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --external:undici --outfile=lib/index.js --log-level=warning",
+    "pretest": "tsc -p tsconfig.json --outDir .test-build --declaration false --declarationMap false && npm run build",
+    "test": "node test/smoke.mjs && node test/account.mjs && node test/entry.mjs && node test/client.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "meet2ai",
+    "中转站",
+    "api-relay",
+    "relay",
+    "providers",
+    "模型接入",
+    "llm",
+    "ai-gateway",
+    "openai-compatible",
+    "new-api",
+    "gpt",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "deepseek",
+    "grok",
+    "glm",
+    "multi-model"
+  ],
+  "author": "meet2ai",
+  "license": "MIT",
+  "homepage": "https://meet2ai.com/dsh/",
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-llm": ">=0.2.0-rc.1 <0.3.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1 <0.3.0-0",
+    "@deepseek-ai/schemastery": "^3.18.5",
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-llm": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-llm": "^0.2.0-rc.2",
+    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2",
+    "@deepseek-ai/schemastery": "^3.18.5",
+    "@types/node": "^22.20.5",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "undici": "^8.13.1"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
+}

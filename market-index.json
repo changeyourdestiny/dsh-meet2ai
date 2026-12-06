@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "title": {
+    "en": "meet2ai relay plugins",
+    "zh": "meet2ai 中转站插件"
+  },
+  "description": {
+    "en": "Official meet2ai relay (中转站) plugin for DeepSeek Harness: bind one API key, use every model on the site, check your balance and recharge without leaving DSH.",
+    "zh": "meet2ai 中转站官方 DSH 插件:绑定一个 API Key 就能用站点上的全部模型,余额与充值都在 DSH 里完成,不用改配置文件。"
+  },
+  "metadata": {
+    "categories": {
+      "model": {
+        "title": {
+          "en": "Model & account access",
+          "zh": "模型与账号接入"
+        }
+      }
+    },
+    "labels": {
+      "relay": {
+        "title": { "en": "Relay / 中转站", "zh": "中转站" }
+      },
+      "gpt": {
+        "title": { "en": "GPT", "zh": "GPT" }
+      },
+      "claude": {
+        "title": { "en": "Claude", "zh": "Claude" }
+      },
+      "gemini": {
+        "title": { "en": "Gemini", "zh": "Gemini" }
+      },
+      "deepseek": {
+        "title": { "en": "DeepSeek", "zh": "DeepSeek" }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-meet2ai",
+      "title": {
+        "en": "meet2ai relay - GPT / Claude / Gemini / DeepSeek with in-panel balance & recharge",
+        "zh": "meet2ai 中转站 - GPT / Claude / Gemini / DeepSeek,面板内看余额与充值"
+      },
+      "description": {
+        "en": "Connect the meet2ai relay (中转站): paste one API key in the DSH settings panel and every model the site offers shows up in the composer. The same panel shows remaining balance, last-30-day spend and model count, opens the recharge page, and lets you change or unbind the key. Models come from the site's /v1/models, so new models need no plugin update.",
+        "zh": "接入 meet2ai 中转站:在 DSH 设置页的 meet2ai 面板里粘一个 API Key,站点上的模型就全部出现在模型选择器里;同一面板还能看剩余额度、近 30 天消耗、可用模型数,一键打开充值页,随时更换或解绑 Key。模型清单实时读站点,不用等插件更新。"
+      },
+      "icon": "https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/dsh-meet2ai/main/icon.svg",
+      "author": "meet2ai",
+      "homepage": "https://meet2ai.com",
+      "repository": {
+        "url": "https://github.com/YOUR_GITHUB_USERNAME/dsh-meet2ai"
+      },
+      "metadata": {
+        "category": "model",
+        "labels": ["relay", "gpt", "claude", "gemini", "deepseek"]
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1796099717,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.0-rc.1 <0.3.0"
+          }
+        }
+      ]
+    }
+  ]
+}
