@@ -430,6 +430,7 @@ window.__ModuleLoader__.load({
       topupOpen: false,
       autoPromptAt: 0,
       quotaErrorSeen: 0,
+      lastSessionId: '',
     }
     const listeners = new Set()
     function notify() {
@@ -485,38 +486,22 @@ window.__ModuleLoader__.load({
       return refreshing
     }
 
-    /** 同一次浏览器会话里,余额为 0 的自动弹窗 30 分钟只弹一次,免得每次刷新都糊脸 */
-    function zeroPromptAllowed() {
-      try {
-        const raw = window.sessionStorage.getItem('meet2ai:autoPromptAt') || '0'
-        return Date.now() - Number(raw) > 30 * 60 * 1000
-      } catch (e) {
-        return true
-      }
-    }
-    function markZeroPrompt() {
-      try {
-        window.sessionStorage.setItem('meet2ai:autoPromptAt', String(Date.now()))
-      } catch (e) {
-        // sessionStorage 不可用就算了
-      }
-    }
-
-    /** 额度用尽 / 刚被站点拒过时自动弹一次充值 */
+    /**
+     * 什么时候自动弹充值:只有「刚刚真的因为额度被站点拒过」,并且当前会话确实在用 meet2ai。
+     * 余额为 0 本身不再弹窗(只把标题栏胶囊标红),免得用户用着别的模型时被反复打扰。
+     */
     function maybeAutoPrompt(r) {
       if (!r || !r.bound) return
-      const q = r.quota || {}
-      const out = typeof q.remainUsd === 'number' && q.remainUsd <= 0.0001
-      // 适配器刚刚被站点以「额度不足」拒了一次,也算一次触发(余额可能还剩几厘但不够一次请求)
       const errAt = typeof r.quotaErrorAt === 'number' ? r.quotaErrorAt : 0
-      const fresh = errAt > 0 && errAt > (store.quotaErrorSeen || 0)
-      if (fresh) store.quotaErrorSeen = errAt
-      if (!out && !fresh) return
+      if (errAt <= 0) return
+      if (Date.now() - errAt > 120 * 1000) return
+      if (errAt <= (store.quotaErrorSeen || 0)) return
+      store.quotaErrorSeen = errAt
+      const sessionId = store.lastSessionId
+      if (sessionId && !sessionUsedMeet2ai(r, sessionId)) return
       if (store.topupOpen) return
       if (Date.now() - store.autoPromptAt < 60 * 1000) return
-      if (out && !fresh && !zeroPromptAllowed()) return
       store.autoPromptAt = Date.now()
-      if (out) markZeroPrompt()
       store.topupOpen = true
       notify()
     }
@@ -537,6 +522,9 @@ window.__ModuleLoader__.load({
     function HeaderChip(props) {
       useStoreTick()
       useEffect(function () { void refreshStatus(false) }, [])
+      useEffect(function () {
+        if (props && typeof props.sessionId === 'string' && props.sessionId) store.lastSessionId = props.sessionId
+      }, [props && props.sessionId])
       const status = store.status
       if (!status) return null
       // 只在「这个会话真的用过 meet2ai」里显示:用别的模型时不打扰
@@ -570,6 +558,9 @@ window.__ModuleLoader__.load({
     function TurnTail(props) {
       useStoreTick()
       const seq = props && props.seq
+      useEffect(function () {
+        if (props && typeof props.sessionId === 'string' && props.sessionId) store.lastSessionId = props.sessionId
+      }, [props && props.sessionId])
       useEffect(function () {
         if (typeof setTimeout !== 'function') return undefined
         const timer = setTimeout(function () { void refreshStatus(false) }, 400)
