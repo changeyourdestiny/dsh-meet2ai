@@ -21,7 +21,11 @@ export declare function cachedCatalog(baseURL: string, apiKey: string): CatalogE
 /** 清缓存(换了 Key 或站点加了模型时) */
 export declare function clearCatalogCache(): void;
 /** 模型目录 → DSH 的模型信息(provider 路由固定由适配器给定) */
-export declare function toLlmModels(provider: string, models: CatalogEntry[]): LlmModelInfo[];
+/**
+ * 模型目录 → DSH 的模型信息。传了分组倍率就在模型名后面挂一个 ×倍率 角标,
+ * 选择器里能直接看到这个分组的价格倍数(倍率取的是站点给当前账号算的实际值)。
+ */
+export declare function toLlmModels(provider: string, models: CatalogEntry[], ratio?: number): LlmModelInfo[];
 /**
  * 上下文窗口与输出上限的估算。DSH 用它做上下文预算,
  * 估小了只是提前压缩,估大了会撞上游报错,所以这里只给保守值。

@@ -19,11 +19,12 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 function log(...a) { console.log('[release]', ...a) }
 function fail(msg) { console.error('[release] ' + msg); process.exit(1) }
+const WIN = process.platform === 'win32'
 function run(cmd, args, opts = {}) {
-  return execFileSync(cmd, args, { stdio: 'inherit', cwd: ROOT, ...opts })
+  return execFileSync(cmd, args, { stdio: 'inherit', cwd: ROOT, shell: WIN, ...opts })
 }
 function runOut(cmd, args, opts = {}) {
-  return execFileSync(cmd, args, { encoding: 'utf8', cwd: ROOT, ...opts }).trim()
+  return execFileSync(cmd, args, { encoding: 'utf8', cwd: ROOT, shell: WIN, ...opts }).trim()
 }
 
 function bump(cur, kind) {
@@ -95,7 +96,9 @@ async function main() {
   const kind = filtered.find((a) => /^(patch|minor|major)$/.test(a)) || 'patch'
   const explicit = filtered.find((a) => /^\d+\.\d+\.\d+$/.test(a))
   const version = explicit || bump(pkg.version, kind)
-  if (version === pkg.version) fail('版本没变:' + version)
+  if (version === pkg.version && existsSync(join(ROOT, PKG + '-' + version + '.tgz'))) {
+    fail('版本没变且这个版本的包已经打过了:' + version)
+  }
 
   log('发版 ' + pkg.version + ' → ' + version)
   pkg.version = version
@@ -118,7 +121,13 @@ async function main() {
     const npmrc = join(dir, '.npmrc')
     writeFileSync(npmrc, '//registry.npmjs.org/:_authToken=' + token + '\nregistry=' + REG + '\n')
     log('发布到 npm')
-    run('npm', ['--userconfig', npmrc, '--registry', REG, 'publish'])
+    try {
+      run('npm', ['--userconfig', npmrc, '--registry', REG, 'publish'])
+    } catch (e) {
+      const msg = String((e && e.stderr) || (e && e.message) || e)
+      if (/E409|previously staged/i.test(msg)) log('这个版本已经在 npm 暂存审核里了,直接等它出包')
+      else throw e
+    }
     await waitTarball(version)
   }
 

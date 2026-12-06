@@ -217,5 +217,31 @@ await test('站点没有账单接口 → supported=false 但仍可用对话', as
   assert.ok(quota.note)
 })
 
+const { toLlmModels } = await import(BUILD + 'catalog.js')
+const { setRatios, getRatio, formatRatio } = await import(BUILD + 'ratios.js')
+
+await test('模型列表:分组倍率挂成 ×倍率 角标', async () => {
+  setRatios([
+    { name: '常用GPT', ratio: 0.3625 },
+    { name: 'grok', ratio: 1 },
+  ])
+  assert.equal(formatRatio(0.3625), '×0.3625')
+  assert.equal(formatRatio(1), '×1')
+  assert.equal(formatRatio(7.8), '×7.8')
+  assert.equal(getRatio('常用GPT'), 0.3625)
+  assert.equal(getRatio('不存在的分组'), undefined)
+
+  const models = [{ id: 'gpt-5.6' }, { id: 'claude-sonnet-4-6' }]
+  const withRatio = toLlmModels('meet2ai-1', models, 0.3625)
+  assert.equal(withRatio.length, 2)
+  assert.equal(withRatio[0].name, 'gpt-5.6')
+  assert.equal(withRatio[0].badge.text, '×0.3625')
+  assert.equal(withRatio[0].badge.tone, 'neutral')
+  assert.equal(withRatio[0].id, 'gpt-5.6')
+
+  const noRatio = toLlmModels('meet2ai-1', models)
+  assert.equal(noRatio[0].badge, undefined)
+})
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed')
 if (failed > 0) process.exit(1)

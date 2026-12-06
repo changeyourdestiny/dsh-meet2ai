@@ -17,6 +17,7 @@ import type { Meet2AiConfig } from './config.js'
 import { errorCodeOf, errorMessageOf } from './http.js'
 import type { KeyRing } from './keyring.js'
 import { markQuotaError, markSessionUsed } from './signal.js'
+import { getRatio } from './ratios.js'
 
 /** 中转站 Chat Completions 端点(OpenAI 兼容) */
 const CHAT_PATH = '/v1/chat/completions'
@@ -61,7 +62,8 @@ export class Meet2AiAdapter extends LlmAdapter {
       const models = await loadCatalog(this.config.baseURL, key, {
         timeoutMs: this.config.requestTimeout * 1000,
       })
-      return toLlmModels(this.providerId, models)
+      const group = this.keyring.find(this.providerId)?.group ?? ''
+      return toLlmModels(this.providerId, models, getRatio(group))
     } catch (e) {
       console.warn('[meet2ai] 读取模型目录失败', e instanceof Error ? e.message : e)
       return []

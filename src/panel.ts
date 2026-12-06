@@ -8,6 +8,7 @@ import type { StoredKey, StoredState } from './store.js'
 import { getQuota } from './quota.js'
 import { createTopup, loadTopupConfig, readTopupStatus } from './topup.js'
 import { readQuotaError, readSessions } from './signal.js'
+import { setRatios } from './ratios.js'
 
 /** 面板 HTTP 路由:挂在 dsh 的 webServer 上,同源请求,先过 dsh 自己的登录 */
 export const PANEL_PATH = '/api-meet2ai/panel'
@@ -206,6 +207,7 @@ async function doStatus(deps: PanelDeps, opts: { force?: boolean } = {}): Promis
       }
       try {
         const site = await client.siteGroups()
+        setRatios(site)
         warnings = groupWarnings(self.group, site.map((g) => g.name))
       } catch {
         // 分组表读不到就不提示

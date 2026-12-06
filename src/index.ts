@@ -2,6 +2,8 @@ import type { Context } from '@deepseek-ai/cordis'
 import { Config, DEFAULT_BASE_URL } from './config.js'
 import type { Meet2AiConfig } from './config.js'
 import { Meet2AiAdapter } from './adapter.js'
+import { RelayClient } from './account.js'
+import { setRatios } from './ratios.js'
 import { KeyRing, normalizeKey } from './keyring.js'
 import { registerPanel, type PanelLinks } from './panel.js'
 import { applyProxy, resolveProxy, setProbeUrl, watchProxy } from './proxy.js'
@@ -79,6 +81,20 @@ export function apply(ctx: Context, config: Meet2AiConfig) {
   }
 
   syncProviders()
+
+  // 启动时用已保存的会话拉一次分组倍率:模型选择器要在用户打开面板之前就能显示 ×倍率
+  if (state.session?.cookie) {
+    const session = state.session.cookie
+    const userId = state.account?.id
+    void (async () => {
+      try {
+        const client = new RelayClient(baseURL, effective.requestTimeout * 1000, session, userId)
+        setRatios(await client.siteGroups())
+      } catch (e) {
+        console.warn('[meet2ai] 启动时读取分组倍率失败', e instanceof Error ? e.message : e)
+      }
+    })()
+  }
 
   // 断网期间每 30 秒重新探测本机代理:事后打开加速器就能自动接上,不用重启 DSH
   disposers.push(

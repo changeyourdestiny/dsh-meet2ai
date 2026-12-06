@@ -1,5 +1,6 @@
 import type { LlmModelInfo } from '@deepseek-ai/dsh-llm'
 import { apiJson } from './http.js'
+import { formatRatio } from './ratios.js'
 
 /**
  * 模型目录:直接问站点 `GET /v1/models`(带用户的 Key 请求,站点只会返回
@@ -84,8 +85,20 @@ export function clearCatalogCache(): void {
 }
 
 /** 模型目录 → DSH 的模型信息(provider 路由固定由适配器给定) */
-export function toLlmModels(provider: string, models: CatalogEntry[]): LlmModelInfo[] {
-  return models.map((m) => ({ provider, id: m.id, name: m.id }))
+/**
+ * 模型目录 → DSH 的模型信息。传了分组倍率就在模型名后面挂一个 ×倍率 角标,
+ * 选择器里能直接看到这个分组的价格倍数(倍率取的是站点给当前账号算的实际值)。
+ */
+export function toLlmModels(provider: string, models: CatalogEntry[], ratio?: number): LlmModelInfo[] {
+  const badge = typeof ratio === 'number' && Number.isFinite(ratio)
+    ? { text: formatRatio(ratio), tone: 'neutral' as const }
+    : undefined
+  return models.map((m) => {
+    const info: LlmModelInfo = { provider, id: m.id, name: m.id }
+    // badge 是 DSH 0.2.2 起才有的字段:老宿主的类型里没有,运行时给了也不会报错(会被忽略)
+    if (badge) (info as LlmModelInfo & { badge?: typeof badge }).badge = badge
+    return info
+  })
 }
 
 /**
