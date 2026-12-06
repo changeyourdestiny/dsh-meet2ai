@@ -8,7 +8,12 @@ import json, re, subprocess, sys, os, shutil
 HOME = '/home/ubuntu/meet2ai-dsh'
 WEB = '/var/www/meet2ai-dsh'
 BT = chr(96)
-MYSQL = "docker exec new-api-mysql mysql --default-character-set=utf8mb4 -uroot -pjtborn1986J new-api"
+MYSQL_BASE = ['new-api-mysql', 'mysql', '--default-character-set=utf8mb4', '-uroot', '-pjtborn1986J', 'new-api', '-N', '--raw']
+
+
+def mysql_run(extra_args, input_text=None):
+    cmd = ['docker', 'exec'] + (['-i'] if input_text is not None else []) + MYSQL_BASE + extra_args
+    return subprocess.run(cmd, capture_output=True, text=True, input=input_text)
 
 def sh(cmd, **kw):
     return subprocess.run(cmd, shell=True, capture_output=True, text=True, **kw)
@@ -57,7 +62,7 @@ def main():
     key = BT + 'key' + BT
     val = BT + 'value' + BT
     q = "SELECT " + val + " FROM options WHERE " + key + "='console_setting.announcements'"
-    r = sh(MYSQL + " -N --raw -e " + json.dumps(q).replace('"', "'"))
+    r = mysql_run(['-e', q])
     out = r.stdout.strip()
     if out.startswith('['):
         ann = json.loads(out)
@@ -71,7 +76,7 @@ def main():
         if changed:
             data = json.dumps(ann, ensure_ascii=False)
             sql = "UPDATE options SET " + val + " = CONVERT(UNHEX('" + data.encode('utf-8').hex() + "') USING utf8mb4) WHERE " + key + "='console_setting.announcements';"
-            sh(MYSQL + " -i", input=sql)
+            mysql_run([], input_text=sql)
             print('announcement updated (takes effect within 60s)')
     print('site updated to %s (sha256 %s), old versions: %s' % (version, sha, ', '.join(old_versions)))
     return 0
